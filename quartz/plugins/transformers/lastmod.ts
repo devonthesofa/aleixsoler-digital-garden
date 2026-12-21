@@ -5,7 +5,7 @@ import path from "path"
 import { styleText } from "util"
 
 export interface Options {
-  priority: ("frontmatter" | "git" | "filesystem")[]
+  priority: ("filename" | "frontmatter" | "git" | "filesystem")[]
 }
 
 const defaultOptions: Options = {
@@ -38,6 +38,25 @@ function coerceDate(fp: string, d: any): Date {
 }
 
 type MaybeDate = undefined | string | number
+
+function dateFromFilename(fp: string): MaybeDate {
+  const match = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(?=\s|$)/.exec(path.basename(fp, ".md"))
+  if (!match) return undefined
+
+  const [year, month, day, hour, minute] = match.slice(1).map(Number)
+  const date = new Date(year, month - 1, day, hour, minute)
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    hour > 23 ||
+    minute > 59
+  )
+    return undefined
+
+  return date.getTime()
+}
+
 export const CreatedModifiedDate: QuartzTransformerPlugin<Partial<Options>> = (userOpts) => {
   const opts = { ...defaultOptions, ...userOpts }
   return {
@@ -69,7 +88,9 @@ export const CreatedModifiedDate: QuartzTransformerPlugin<Partial<Options>> = (u
             const fp = file.data.relativePath!
             const fullFp = file.data.filePath!
             for (const source of opts.priority) {
-              if (source === "filesystem") {
+              if (source === "filename") {
+                created ||= dateFromFilename(fp)
+              } else if (source === "filesystem") {
                 const st = await fs.promises.stat(fullFp)
                 created ||= st.birthtimeMs
                 modified ||= st.mtimeMs
@@ -81,6 +102,7 @@ export const CreatedModifiedDate: QuartzTransformerPlugin<Partial<Options>> = (u
                 try {
                   const relativePath = path.relative(repositoryWorkdir, fullFp)
                   modified ||= await repo.getFileLatestModifiedDateAsync(relativePath)
+                  created ||= await repo.getFileCreatedDateAsync(relativePath)
                 } catch {
                   console.log(
                     styleText(
