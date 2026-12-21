@@ -3,6 +3,8 @@ title: El meu jardí
 ---
 ## 🌱 Aquest és el meu *digital garden*
 
+[Explora les notes per tags](/tags/index)
+
 Aquest espai no és un blog tradicional ni una documentació acabada. És un **digital garden**: un lloc viu on recullo idees, apunts, experiments i reflexions mentre aprenc i construeixo.
 
 Aquí no publico contingut “tancat” ni polit. Publico **pensament en procés**.

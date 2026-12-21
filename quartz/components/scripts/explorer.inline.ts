@@ -1,10 +1,11 @@
 import { FileTrieNode } from "../../util/fileTrie"
-import { FullSlug, resolveRelative, simplifySlug } from "../../util/path"
+import { FullSlug, getAllSegmentPrefixes, resolveRelative, simplifySlug } from "../../util/path"
 import { ContentDetails } from "../../plugins/emitters/contentIndex"
 
 type MaybeHTMLElement = HTMLElement | undefined
 
 interface ParsedOptions {
+  mode: "files" | "tags"
   folderClickBehavior: "collapse" | "link"
   folderDefaultState: "collapsed" | "open"
   useSavedState: boolean
@@ -115,7 +116,9 @@ function createFolderNode(
     // Replace button with link for link behavior
     const button = titleContainer.querySelector(".folder-button") as HTMLElement
     const a = document.createElement("a")
-    a.href = resolveRelative(currentSlug, folderPath)
+    const target =
+      opts.mode === "tags" ? (folderPath.replace(/\/index$/, "") as FullSlug) : folderPath
+    a.href = resolveRelative(currentSlug, target)
     a.dataset.for = folderPath
     a.className = "folder-title"
     a.textContent = node.displayName
@@ -156,6 +159,7 @@ async function setupExplorer(currentSlug: FullSlug) {
   for (const explorer of allExplorers) {
     const dataFns = JSON.parse(explorer.dataset.dataFns || "{}")
     const opts: ParsedOptions = {
+      mode: explorer.dataset.mode === "tags" ? "tags" : "files",
       folderClickBehavior: (explorer.dataset.behavior || "collapse") as "collapse" | "link",
       folderDefaultState: (explorer.dataset.collapsed || "collapsed") as "collapsed" | "open",
       useSavedState: explorer.dataset.savestate === "true",
@@ -175,6 +179,27 @@ async function setupExplorer(currentSlug: FullSlug) {
     const data = await fetchData
     const entries = [...Object.entries(data)] as [FullSlug, ContentDetails][]
     const trie = FileTrieNode.fromEntries(entries)
+    if (opts.mode === "tags") {
+      const tags = new Map<string, number>()
+      for (const [, file] of entries) {
+        for (const tag of new Set(file.tags.flatMap(getAllSegmentPrefixes))) {
+          tags.set(tag, (tags.get(tag) ?? 0) + 1)
+        }
+      }
+      const tagTree = new FileTrieNode<ContentDetails>([])
+      for (const tag of [...tags.keys()].sort()) {
+        const slug = `tags/${tag}` as FullSlug
+        tagTree.add({
+          slug,
+          filePath: `${slug}.md` as ContentDetails["filePath"],
+          title: `${tag.split("/").at(-1)!} (${tags.get(tag)})`,
+          tags: [],
+          links: [],
+          content: "",
+        })
+      }
+      trie.children = tagTree.children[0]?.children ?? []
+    }
 
     // Apply functions in order
     for (const fn of opts.order) {

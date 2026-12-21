@@ -1,3 +1,35 @@
 @use "./base.scss";
+@use "./variables.scss" as *;
 
-// put your custom CSS here!
+.explorer-content ul  {
+  overscroll-behavior: chain;
+}
+
+// A quiet reading surface, with the tag explorer as the primary navigation.
+.page {
+  & > #quartz-body {
+    & .page-header {
+      margin-top: 3.5rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--lightgray);
+    }
+
+    & .sidebar {
+      padding-top: 3.5rem;
+    }
+
+    & .sidebar.left {
+      padding-right: 1.4rem;
+    }
+
+    & .sidebar.right {
+      gap: 1.5rem;
+      padding-left: 1.4rem;
+    }
+
+    & .center {
+      min-width: 0;
+    }
+  }
+}
+
