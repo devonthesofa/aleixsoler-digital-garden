@@ -16,7 +16,7 @@ const config: QuartzConfig = {
       provider: "google",
       tagId: "G-6WQ3KCQKQQ",
     },
-    locale: "en-US",
+    locale: "ca-ES",
     baseUrl: "garden.aleixsoler.com",
     ignorePatterns: ["private", "templates", ".obsidian"],
     defaultDateType: "created",

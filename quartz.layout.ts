@@ -16,7 +16,23 @@ export const sharedPageComponents: SharedLayout = {
 
 // components for pages that display a single page (e.g. a single note)
 export const defaultContentPageLayout: PageLayout = {
-  beforeBody: [Component.ArticleTitle(), Component.ContentMeta(), Component.TagList()],
+  beforeBody: [
+    Component.ArticleTitle(),
+    Component.ConditionalRender({
+      component: Component.ContentMeta(),
+      condition: (page) => page.fileData.slug !== "index",
+    }),
+    Component.TagList(),
+    Component.ConditionalRender({
+      component: Component.RecentNotes({
+        title: "Notes recents",
+        limit: 5,
+        showTags: false,
+        filter: (page) => page.slug !== "index" && !page.slug?.startsWith("tags/"),
+      }),
+      condition: (page) => page.fileData.slug === "index",
+    }),
+  ],
   left: [
     Component.PageTitle(),
     Component.MobileOnly(Component.Spacer()),
@@ -33,8 +49,8 @@ export const defaultContentPageLayout: PageLayout = {
     Component.Explorer({ title: "Tags", mode: "tags", filterFn: () => true }),
   ],
   right: [
-    Component.Graph(),
     Component.DesktopOnly(Component.TableOfContents()),
+    Component.Graph({ localGraph: { showTags: false, focusOnHover: true } }),
     Component.Backlinks(),
   ],
 }
