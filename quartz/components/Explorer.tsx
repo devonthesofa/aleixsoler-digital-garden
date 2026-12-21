@@ -13,6 +13,7 @@ type OrderEntries = "sort" | "filter" | "map"
 
 export interface Options {
   title?: string
+  mode: "files" | "tags"
   folderDefaultState: "collapsed" | "open"
   folderClickBehavior: "collapse" | "link"
   useSavedState: boolean
@@ -23,6 +24,7 @@ export interface Options {
 }
 
 const defaultOptions: Options = {
+  mode: "files",
   folderDefaultState: "collapsed",
   folderClickBehavior: "link",
   useSavedState: true,
@@ -66,6 +68,7 @@ export default ((userOpts?: Partial<Options>) => {
     return (
       <div
         class={classNames(displayClass, "explorer")}
+        data-mode={opts.mode}
         data-behavior={opts.folderClickBehavior}
         data-collapsed={opts.folderDefaultState}
         data-savestate={opts.useSavedState}
