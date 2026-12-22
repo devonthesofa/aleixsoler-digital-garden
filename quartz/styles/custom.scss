@@ -1,35 +1,503 @@
 @use "./base.scss";
 @use "./variables.scss" as *;
 
-.explorer-content ul  {
-  overscroll-behavior: chain;
+// Garden theme. Quartz provides the markup and interactive components.
+:root {
+  --reading-width: 720px;
+  --reading-font: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --surface: color-mix(in srgb, var(--light) 65%, var(--lightgray));
 }
 
-// A quiet reading surface, with the tag explorer as the primary navigation.
+body {
+  font-family: var(--headerFont);
+  font-size: 15px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
 .page {
-  & > #quartz-body {
-    & .page-header {
-      margin-top: 3.5rem;
-      padding-bottom: 1.15rem;
+  max-width: 1440px;
+
+  > #quartz-body {
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 205px) minmax(0, var(--reading-width)) minmax(0, 230px);
+    column-gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    justify-content: center;
+    padding: 0 clamp(1.5rem, 3vw, 3rem);
+
+    .center {
+      min-width: 0;
+      max-width: var(--reading-width);
+    }
+
+    .page-header {
+      margin: 4.5rem 0 2rem;
+      padding-bottom: 1.5rem;
       border-bottom: 1px solid var(--lightgray);
     }
 
-    & .sidebar {
-      padding-top: 3.5rem;
-    }
-
-    & .sidebar.left {
-      padding-right: 1.4rem;
-    }
-
-    & .sidebar.right {
-      gap: 1.5rem;
-      padding-left: 1.4rem;
-    }
-
-    & .center {
+    .sidebar {
+      padding: 4.5rem 0 2rem;
+      gap: 1.75rem;
       min-width: 0;
+    }
+
+    .sidebar.left {
+      padding-right: 1rem;
+      border-right: 1px solid var(--lightgray);
+    }
+
+    .sidebar.right {
+      padding-left: 1rem;
+
+      @media all and ($desktop) {
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+    }
+
+    footer {
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin: 0 0 3rem;
+      opacity: 1;
+
+      p {
+        color: var(--gray);
+      }
+
+      ul {
+        margin-top: 0;
+        flex-wrap: wrap;
+      }
     }
   }
 }
 
+.garden-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  line-height: 1.25;
+
+  .garden-owner {
+    color: var(--secondary);
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+
+  .garden-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    color: var(--dark);
+  }
+
+  a:hover {
+    color: var(--tertiary);
+  }
+}
+
+.page-header .article-title {
+  font-size: clamp(2.15rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.13;
+  letter-spacing: -0.055em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.page-header .content-meta {
+  color: var(--gray);
+  font-size: 0.85rem;
+  margin: 1rem 0 0;
+
+  > * + *::before {
+    content: "·";
+    margin: 0 0.6rem;
+  }
+}
+
+.page-header .tags {
+  margin-bottom: 0;
+}
+
+.tags > li {
+  white-space: normal;
+  min-width: 0;
+}
+
+a.internal.tag-link {
+  border-radius: 1rem;
+  padding: 0.25rem 0.65rem;
+  font-family: var(--headerFont);
+  font-size: 0.76rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+// Prose uses a serif face; controls, headings and technical elements use Geist.
+.center article {
+  font-family: var(--reading-font);
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+
+  p,
+  li {
+    line-height: inherit;
+  }
+
+  p,
+  ul,
+  ol {
+    margin-top: 0;
+    margin-bottom: 1.35em;
+  }
+
+  li > ul,
+  li > ol {
+    margin: 0.35em 0;
+  }
+
+  li + li {
+    margin-top: 0.3em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: 1.3;
+    letter-spacing: -0.035em;
+    margin: 2em 0 0.65em;
+    scroll-margin-top: 5rem;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 1.65rem;
+  }
+
+  h3 {
+    font-size: 1.3rem;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 1.1rem;
+  }
+
+  a:not(.tag-link, [role="anchor"]) {
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    background: transparent;
+    padding: 0;
+  }
+
+  blockquote {
+    padding-left: 1.25rem;
+    border-left-width: 2px;
+    margin: 1.6em 0;
+  }
+
+  code {
+    font-size: 0.8em;
+    background-color: var(--surface);
+  }
+
+  pre {
+    background-color: var(--surface);
+    border-radius: 8px;
+    margin: 1.5rem 0;
+
+    > code {
+      background: transparent;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      padding: 0.85rem 0;
+    }
+  }
+
+  .table-container,
+  .callout {
+    font-family: var(--headerFont);
+    font-size: 0.93rem;
+    line-height: 1.65;
+  }
+
+  .table-container > table {
+    margin: 0;
+  }
+
+  img {
+    border-radius: 6px;
+    height: auto;
+  }
+}
+
+// Discovery and navigation remain lightweight around the reading column.
+.sidebar {
+  font-size: 0.85rem;
+
+  .search {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .search-button {
+    height: 2.4rem;
+    border-radius: 6px;
+    background-color: var(--surface);
+    padding-right: 0.3rem;
+
+    p {
+      font-size: 0.8rem;
+    }
+  }
+
+  .darkmode,
+  .readermode {
+    width: 2rem;
+    height: 2.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+
+    &:hover {
+      background-color: var(--surface);
+    }
+
+    svg {
+      width: 17px;
+      height: 17px;
+      position: static;
+    }
+  }
+
+  .explorer-content ul {
+    overscroll-behavior: chain;
+  }
+
+  .explorer-content li > a,
+  .folder-container div > a,
+  .folder-container div > button span {
+    font-family: var(--headerFont);
+    font-weight: 400;
+    color: var(--darkgray);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    opacity: 1;
+  }
+
+  .explorer-content li > a.active,
+  .folder-container div > a:hover {
+    color: var(--secondary);
+  }
+
+  .toc-content > li > a {
+    opacity: 1;
+    color: var(--gray);
+    font-weight: 400;
+
+    &.in-view {
+      color: var(--secondary);
+    }
+  }
+
+  .backlinks a,
+  .recent-notes a {
+    font-weight: 500;
+    color: var(--darkgray);
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+
+  .recent-notes {
+    > h3 {
+      margin: 0;
+    }
+
+    .recent-ul > li {
+      padding-bottom: 0.8rem;
+      margin: 0.8rem 0;
+      border-bottom: 1px solid var(--lightgray);
+    }
+
+    .section h3 {
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .recent-ul > li .section > .meta {
+      color: var(--gray);
+      opacity: 1;
+      margin: 0.3rem 0 0;
+      font-size: 0.75rem;
+    }
+  }
+
+  .graph > .graph-outer {
+    height: 250px;
+    border-radius: 8px;
+    background-color: var(--surface);
+  }
+}
+
+.center .page-listing {
+  .section-ul {
+    margin-top: 1.25rem;
+  }
+
+  .section-li {
+    margin: 0;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--lightgray);
+
+    > .section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+
+      .desc h3 {
+        font-size: 1.15rem;
+      }
+
+      .meta {
+        color: var(--gray);
+        opacity: 1;
+        font-size: 0.8rem;
+      }
+
+      .tags {
+        justify-content: flex-start;
+      }
+    }
+  }
+}
+
+// Hide navigation in reader mode while keeping the exit control in place.
+:root[reader-mode="on"] .page > #quartz-body {
+  .sidebar.left {
+    opacity: 1;
+    border-color: transparent;
+
+    .garden-identity,
+    .search-button,
+    .darkmode {
+      visibility: hidden;
+    }
+
+    .explorer {
+      display: none;
+    }
+  }
+
+  .sidebar.right {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .readermode {
+    background-color: var(--highlight);
+  }
+}
+
+@media all and ($tablet) {
+  .page > #quartz-body {
+    grid-template-columns: minmax(0, 200px) minmax(0, var(--reading-width));
+
+    .sidebar.right {
+      padding: 0 0 1.5rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+
+      > * {
+        min-width: 180px;
+      }
+    }
+  }
+}
+
+@media all and ($mobile) {
+  .page > #quartz-body {
+    grid-template-columns: minmax(0, var(--reading-width));
+    padding: 0 1.25rem;
+
+    .sidebar.left:has(.explorer) {
+      gap: 0.55rem;
+      padding: 0.8rem 0;
+      border-right: none;
+      border-bottom: 1px solid var(--lightgray);
+      align-items: center;
+    }
+
+    .page-header {
+      margin: 2.3rem 0 1.5rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .sidebar.right {
+      padding: 0 0 1.5rem;
+      flex-direction: column;
+
+      > * {
+        width: 100%;
+        max-height: none;
+      }
+    }
+
+    .garden-identity {
+      gap: 0.15rem;
+
+      .garden-owner {
+        font-size: 0.7rem;
+      }
+
+      .garden-name {
+        font-size: 1.1rem;
+        white-space: nowrap;
+      }
+    }
+
+    .sidebar .search-button {
+      width: 2rem;
+      padding: 0;
+      justify-content: center;
+      border: 0;
+      background: transparent;
+
+      > p {
+        display: none;
+      }
+
+      svg {
+        margin: 0;
+      }
+    }
+
+    .explorer .explorer-content {
+      padding: 4rem 1.25rem 2rem;
+      left: -1.25rem;
+    }
+  }
+}
+
+@media all and not ($desktop) {
+  :root[reader-mode="on"] .page > #quartz-body .sidebar.right {
+    display: none;
+  }
+}
