@@ -389,10 +389,21 @@ a.internal.tag-link {
   }
 }
 
-// Keep the reading-mode control visible so the mode can always be exited.
+// Hide navigation in reader mode while keeping the exit control in place.
 :root[reader-mode="on"] .page > #quartz-body {
   .sidebar.left {
     opacity: 1;
+    border-color: transparent;
+
+    .garden-identity,
+    .search-button,
+    .darkmode {
+      visibility: hidden;
+    }
+
+    .explorer {
+      display: none;
+    }
   }
 
   .sidebar.right {
@@ -402,12 +413,6 @@ a.internal.tag-link {
 
   .readermode {
     background-color: var(--highlight);
-  }
-
-  @media all and not ($mobile) {
-    .sidebar.left .explorer {
-      visibility: hidden;
-    }
   }
 }
 
