@@ -1,28 +1,45 @@
 import { PageLayout, SharedLayout } from "./quartz/cfg"
 import * as Component from "./quartz/components"
+import Identity from "./garden/Identity"
 
-// components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
   header: [],
   afterBody: [],
   footer: Component.Footer({
     links: {
-      "Personal Website": "https://aleixsoler.com",
-      "Contact Me": "https://aleixsoler.com/contact",
+      "Web personal": "https://aleixsoler.com",
+      Contacte: "https://aleixsoler.com/contact",
     },
   }),
 }
 
-// components for pages that display a single page (e.g. a single note)
+// Keep the same navigation on notes, tag lists and folders.
+const navigation = [
+  Identity,
+  Component.MobileOnly(Component.Spacer()),
+  Component.Flex({
+    gap: "0.4rem",
+    components: [
+      { Component: Component.Search(), grow: true },
+      { Component: Component.Darkmode() },
+      { Component: Component.ReaderMode() },
+    ],
+  }),
+  Component.Explorer({ title: "Temes", mode: "tags", filterFn: () => true }),
+]
+
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
     Component.ArticleTitle(),
     Component.ConditionalRender({
-      component: Component.ContentMeta(),
+      component: Component.ContentMeta({ showComma: false }),
       condition: (page) => page.fileData.slug !== "index",
     }),
     Component.TagList(),
+  ],
+  left: navigation,
+  right: [
     Component.ConditionalRender({
       component: Component.RecentNotes({
         title: "Notes recents",
@@ -32,45 +49,26 @@ export const defaultContentPageLayout: PageLayout = {
       }),
       condition: (page) => page.fileData.slug === "index",
     }),
-  ],
-  left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      components: [
-        {
-          Component: Component.Search(),
-          grow: true,
-        },
-        { Component: Component.Darkmode() },
-        { Component: Component.ReaderMode() },
-      ],
+    Component.ConditionalRender({
+      component: Component.DesktopOnly(Component.TableOfContents()),
+      condition: (page) => page.fileData.slug !== "index",
     }),
-    Component.Explorer({ title: "Tags", mode: "tags", filterFn: () => true }),
-  ],
-  right: [
-    Component.DesktopOnly(Component.TableOfContents()),
-    Component.Graph({ localGraph: { showTags: false, focusOnHover: true } }),
     Component.Backlinks(),
+    Component.ConditionalRender({
+      component: Component.Graph({
+        localGraph: { depth: -1, showTags: false, repelForce: 0.15, focusOnHover: true },
+      }),
+      condition: (page) => page.fileData.slug === "index",
+    }),
+    Component.ConditionalRender({
+      component: Component.Graph({ localGraph: { showTags: false, focusOnHover: true } }),
+      condition: (page) => page.fileData.slug !== "index",
+    }),
   ],
 }
 
-// components for pages that display lists of pages  (e.g. tags or folders)
 export const defaultListPageLayout: PageLayout = {
   beforeBody: [Component.ArticleTitle(), Component.ContentMeta()],
-  left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      components: [
-        {
-          Component: Component.Search(),
-          grow: true,
-        },
-        { Component: Component.Darkmode() },
-      ],
-    }),
-    Component.Explorer({ title: "Tags", mode: "tags", filterFn: () => true }),
-  ],
+  left: navigation,
   right: [],
 }
